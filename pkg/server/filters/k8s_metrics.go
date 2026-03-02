@@ -3,6 +3,7 @@ package filters
 import (
 	"net/http"
 
+	"github.com/loft-sh/vcluster/pkg/constants"
 	"github.com/loft-sh/vcluster/pkg/server/handler"
 	"github.com/loft-sh/vcluster/pkg/syncer/synccontext"
 	requestpkg "github.com/loft-sh/vcluster/pkg/util/request"
@@ -34,6 +35,21 @@ func WithK8sMetrics(h http.Handler, registerCtx *synccontext.RegisterContext) ht
 			restConfig.TLSClientConfig.Insecure = true
 			restConfig.TLSClientConfig.CAData = nil
 			restConfig.TLSClientConfig.CAFile = ""
+
+			h, err := handler.Handler("", restConfig, nil)
+			if err != nil {
+				requestpkg.FailWithStatus(w, req, http.StatusInternalServerError, err)
+				return
+			}
+
+			req.URL.Path = "/metrics"
+			req.Header.Del("Authorization")
+			h.ServeHTTP(w, req)
+			return
+		} else if req.URL.Path == "/backing-store/metrics" {
+			restConfig := &rest.Config{
+				Host: "http://" + constants.KineMetricsAddress,
+			}
 
 			h, err := handler.Handler("", restConfig, nil)
 			if err != nil {
