@@ -41,6 +41,7 @@ var (
 	K8sControllerManagerBinary = filepath.Join(BinariesDir, "kube-controller-manager")
 	K8sSchedulerBinary         = filepath.Join(BinariesDir, "kube-scheduler")
 	KineBinary                 = filepath.Join(BinariesDir, "kine")
+	KineMetricsAddress         = "127.0.0.1:2112"
 	HelmBinary                 = filepath.Join(BinariesDir, "helm")
 
 	// DefaultVClusterConfigLocation is the default location of the vCluster config within the container
